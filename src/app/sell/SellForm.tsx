@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useActionState, useRef, useState } from "react";
 import { createListing } from "@/lib/actions/listings";
+import { parseFacebookPost } from "@/lib/facebookParse";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
   ssr: false,
@@ -28,8 +29,40 @@ export function SellForm({
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
   const [previews, setPreviews] = useState<string[]>([]);
   const [summary, setSummary] = useState<[string, string][]>([]);
+  const [showPaste, setShowPaste] = useState(false);
+  const [pasteText, setPasteText] = useState("");
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
+
+  function setFieldValue(name: string, value: string | number | undefined) {
+    if (value === undefined) return;
+    const el = formRef.current?.elements.namedItem(name);
+    if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) el.value = String(value);
+  }
+  function setCheckbox(name: string, value: boolean | undefined) {
+    if (value === undefined) return;
+    const el = formRef.current?.elements.namedItem(name);
+    if (el instanceof HTMLInputElement) el.checked = value;
+  }
+
+  function fillFromPaste() {
+    const parsed = parseFacebookPost(pasteText, complexes);
+    if (parsed.complexId) setComplex(String(parsed.complexId));
+    setFieldValue("gender", parsed.gender);
+    setFieldValue("room", parsed.room);
+    setFieldValue("rent", parsed.rent);
+    setFieldValue("deposit", parsed.deposit);
+    setFieldValue("term", parsed.term);
+    setFieldValue("bath", parsed.bath);
+    setFieldValue("washer", parsed.washer);
+    setFieldValue("description", parsed.description);
+    setCheckbox("furnished", parsed.furnished);
+    setCheckbox("pets", parsed.pets);
+    setCheckbox("parking", parsed.parking);
+    setCheckbox("utilities", parsed.utilities);
+    setShowPaste(false);
+    setPasteText("");
+  }
 
   function goNext() {
     const fields = stepRefs.current[step]?.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select, textarea") ?? [];
@@ -73,6 +106,32 @@ export function SellForm({
           </li>
         ))}
       </ol>
+
+      {step === 0 && (
+        <div className="card space-y-3 p-5">
+          {!showPaste ? (
+            <button type="button" className="btn-ghost w-full" onClick={() => setShowPaste(true)}>
+              Paste your Facebook post to fill this in faster
+            </button>
+          ) : (
+            <>
+              <span className="label">Paste your Facebook post</span>
+              <textarea
+                rows={5}
+                className="input"
+                placeholder="Paste the text of your housing group post here…"
+                value={pasteText}
+                onChange={(e) => setPasteText(e.target.value)}
+              />
+              <div className="flex gap-2">
+                <button type="button" className="btn-ghost flex-1" onClick={() => setShowPaste(false)}>Cancel</button>
+                <button type="button" className="btn-primary flex-1" disabled={!pasteText.trim()} onClick={fillFromPaste}>Fill in details</button>
+              </div>
+              <p className="text-xs text-slate-500">We&apos;ll guess what we can (rent, gender, room type, etc). Dates don&apos;t get auto-filled — double check everything below before posting.</p>
+            </>
+          )}
+        </div>
+      )}
 
       {/* Step 1 */}
       <div ref={(el) => { stepRefs.current[0] = el; }} className={`card space-y-4 p-5 ${step === 0 ? "" : "hidden"}`}>
