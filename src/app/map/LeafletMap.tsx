@@ -3,6 +3,7 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { MapContainer, Marker, TileLayer, Tooltip } from "react-leaflet";
+import { UVU } from "@/lib/geo";
 import type { ComplexPin } from "./MapView";
 
 function priceIcon(pin: ComplexPin, active: boolean) {
@@ -11,6 +12,7 @@ function priceIcon(pin: ComplexPin, active: boolean) {
 }
 
 const campusIcon = L.divIcon({ className: "", html: `<span class="campus-pin">BYU</span>`, iconSize: [0, 0] });
+const uvuIcon = L.divIcon({ className: "", html: `<span class="campus-pin uvu">UVU</span>`, iconSize: [0, 0] });
 
 export default function LeafletMap({
   pins,
@@ -30,6 +32,7 @@ export default function LeafletMap({
         url={`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${process.env.NEXT_PUBLIC_CARTO_API_KEY}`}
       />
       <Marker position={[campus.lat, campus.lng]} icon={campusIcon} interactive={false} />
+      <Marker position={[UVU.lat, UVU.lng]} icon={uvuIcon} interactive={false} />
       {pins.map((p) => (
         <Marker
           key={p.complexId}

@@ -1,6 +1,9 @@
 // Roughly the middle of BYU campus.
 export const CAMPUS = { lat: 40.2518, lng: -111.6493 };
 
+// UVU's campus, shown as a second reference pin on the map.
+export const UVU = { lat: 40.2769, lng: -111.7129 };
+
 // Straight-line distance to campus, padded for streets, at a 80 m/min walk.
 export function walkMinutes(lat: number, lng: number) {
   const R = 6371000;
