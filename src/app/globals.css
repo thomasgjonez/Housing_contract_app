@@ -148,6 +148,10 @@ h2.font-extrabold {
   display: inline-block;
   box-shadow: 0 6px 16px rgb(217 106 70 / 0.35);
 }
+.campus-pin.uvu {
+  background: var(--color-brand-600);
+  box-shadow: 0 6px 16px rgb(36 72 62 / 0.35);
+}
 .leaflet-div-icon {
   background: transparent;
   border: none;
