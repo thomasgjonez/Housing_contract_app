@@ -1,14 +1,14 @@
 "use server";
 
 import crypto from "node:crypto";
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser, requireUser } from "../auth";
 import { EXPIRE_AFTER_START_DAYS } from "../config";
 import { matchNewListing } from "../data/buyers";
 import { complexExists, findOrAddComplex } from "../data/complexes";
-import { bump, insertListing, isListingOwner, relist, setStatus } from "../data/listings";
+import { bump, deleteListing, getPhotos, insertListing, isListingOwner, relist, setStatus } from "../data/listings";
 import { setPhone } from "../data/users";
 import { addDays, todayIso } from "../format";
 import { pick, str, type FormState } from "../form";
@@ -128,6 +128,19 @@ export async function setListingStatus(fd: FormData) {
   await setStatus(id, status);
   if (status === "active") await matchNewListing(id);
   revalidatePath("/", "layout");
+}
+
+/** Deletes a listing for good, including its photos in Blob storage. */
+export async function deleteListingAction(fd: FormData) {
+  const id = Number(str(fd, "listingId"));
+  await ownListing(id);
+  const photos = await getPhotos(id);
+  for (const url of photos) {
+    await del(url).catch(() => {});
+  }
+  await deleteListing(id);
+  revalidatePath("/", "layout");
+  redirect("/me");
 }
 
 export async function bumpListing(fd: FormData) {

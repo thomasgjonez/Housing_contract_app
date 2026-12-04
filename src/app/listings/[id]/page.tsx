@@ -16,6 +16,7 @@ import { CopyLink } from "./CopyLink";
 import { buyersForListing, markMatchSeen, profileForUser } from "@/lib/data/buyers";
 import { ALERT_MIN_SCORE, scoreListing } from "@/lib/matching";
 import { RelistForm } from "./RelistForm";
+import { DeleteListingButton } from "./DeleteListingButton";
 import { ScoreBadge } from "@/components/ScoreBadge";
 
 export default async function ListingPage({
@@ -190,6 +191,7 @@ export default async function ListingPage({
               </form>
               </>
               )}
+              <DeleteListingButton listingId={l.id} />
             </div>
           )}
 

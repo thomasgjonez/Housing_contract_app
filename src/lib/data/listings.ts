@@ -224,3 +224,8 @@ export async function relist(id: number, start: string, end: string) {
 export async function deleteSampleListings() {
   await query("DELETE FROM listings WHERE source = 'sample'");
 }
+
+/** Deletes a listing for good (conversations/messages/matches/photo rows cascade). */
+export async function deleteListing(id: number) {
+  await query("DELETE FROM listings WHERE id = $1", [id]);
+}
