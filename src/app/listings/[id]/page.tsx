@@ -8,7 +8,7 @@ import { GENDER_LABEL, TERM_LABEL, addDays, dateLabel } from "@/lib/format";
 import { EXPIRE_AFTER_START_DAYS } from "@/lib/config";
 import { bumpListing, setListingStatus } from "@/lib/actions/listings";
 import { contactSeller } from "@/lib/actions/chat";
-import { ListingPhoto } from "@/components/ListingPhoto";
+import { PhotoGallery } from "@/components/PhotoGallery";
 import { IncentivePill, StatusBadge } from "@/components/ListingCard";
 import { WalkLine } from "@/components/WalkLine";
 import { IconCheck } from "@/components/Icons";
@@ -81,25 +81,7 @@ export default async function ListingPage({
         </div>
       )}
 
-      <div className={`grid gap-2 overflow-hidden rounded-[28px] bg-white p-2.5 shadow-soft ${photos.length > 1 ? "sm:grid-cols-[2fr_1fr]" : ""}`}>
-        <ListingPhoto photo={photos[0] ?? null} complex={l.complex} id={l.id} className="h-72 w-full rounded-[20px] sm:h-96" />
-        {photos.length > 1 && (
-        <div className="hidden grid-rows-2 gap-2 sm:grid">
-          {photos.slice(1, 3).map((p) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={p} src={p} alt="" className="h-full w-full rounded-[20px] object-cover" />
-          ))}
-        </div>
-        )}
-      </div>
-      {photos.length > 3 && (
-        <div className="flex gap-2 overflow-x-auto">
-          {photos.slice(3).map((p) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={p} src={p} alt="" className="h-24 w-32 shrink-0 rounded-2xl object-cover" />
-          ))}
-        </div>
-      )}
+      <PhotoGallery photos={photos} complex={l.complex} id={l.id} />
 
       <div className="grid gap-6 md:grid-cols-[1fr_320px]">
         <div className="space-y-5">
