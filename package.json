@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
+    "@sentry/nextjs": "^11.24.0",
     "@vercel/blob": "^2.9.0",
     "framer-motion": "^14.8.0",
     "leaflet": "^1.9.4",
